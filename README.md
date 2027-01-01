@@ -1,104 +1,91 @@
 # Spndr
 
-[![CI](https://github.com/ghostbytestudios/Spendgate/actions/workflows/ci.yml/badge.svg)](https://github.com/ghostbytestudios/Spendgate/actions/workflows/ci.yml)
+[![CI](https://github.com/ghostbytestudios/spndr/actions/workflows/ci.yml/badge.svg)](https://github.com/ghostbytestudios/spndr/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-Spndr is a local-first API key and spend-cap proxy for AI providers.
+Spndr controls what your apps spend on AI models. It runs on your computer and has no account.
 
-Your apps talk to Spndr on `127.0.0.1`. Spndr checks the app's daily and monthly cap, swaps the app's
-`spndr_` token for the real provider key, and forwards the request. Provider keys stay in the OS
-keychain. The usage log records tokens, cost, and status. It does not record prompts or completions.
+Your apps send their requests to Spndr on `127.0.0.1`. Spndr checks the daily and monthly cap of the app. Then it
+replaces the `spndr_` token of the app with the real provider key and sends the request. Provider keys stay in the
+keychain of your operating system. The usage log keeps tokens, cost, and status. It does not keep prompts or answers.
 
-The GitHub repository is [ghostbytestudios/Spendgate](https://github.com/ghostbytestudios/Spendgate)
-until it is renamed to Spndr. GitHub redirects the old URL, so these links keep working after the rename.
-
-Phase 1 is the CLI and the local daemon. There is no Electron app, no tray icon, and no installer.
-The daemon serves a local dashboard at `/ui`.
+**Switchyard** is a second tab in the same app. In Switchyard you draw a workflow of agents, tools, and approvals, and you
+run it. Each model call of a workflow goes through Spndr. Thus the caps, the approval queue, and the usage log also
+apply to workflows.
 
 ## Dashboard
 
-Open `http://127.0.0.1:8787/ui` after `spndr start` and enter the code from `spndr pair`. These pictures
-are the demo build: sample apps and sample spend. They do not show provider keys or app tokens.
+Run `spndr start`, open `http://127.0.0.1:8787/ui`, and enter the code from `spndr pair`. Spndr opens first. Use the
+switch at the top of the sidebar to go to Switchyard.
 
-<img alt="Spndr overview with month and today spend, a daily chart, cap bars, and requests waiting for approval" src="docs/screenshots/overview.png" width="880">
+<img alt="Spndr overview with month and today spend, a daily chart, cap bars, and requests that wait for approval" src="docs/screenshots/overview.png" width="880">
 
-| Queue                                                                                                                                                                | Apps and caps                                                                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img alt="Approval queue with two held requests and Allow and Deny" src="docs/screenshots/queue.png" width="420"><br>Held requests. Allow and Deny stay on the card. | <img alt="Apps and caps for the demo apps, including a cleared monthly cap" src="docs/screenshots/apps.png" width="420"><br>Daily and monthly caps. A switch clears a cap. |
+| Switchyard                                                                                                                                                       | Queue                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img alt="A workflow on the Switchyard canvas with the node settings" src="docs/screenshots/switchyard.png" width="420"><br>Draw a workflow and run it. | <img alt="The approval queue with a held request and a workflow step" src="docs/screenshots/queue.png" width="420"><br>Requests and workflow steps that wait for you. |
 
-| Audit log                                                                                                                                                                  | Narrow window                                                                                                                                                                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img alt="Audit log of demo requests with time, tokens, cost, and status" src="docs/screenshots/log.png" width="420"><br>Tokens, cost, and status. Prompts are not stored. | <img alt="Overview on a narrow screen, with the sidebar closed behind Menu" src="docs/screenshots/overview-narrow.png" width="200"><br>On a narrow window the sidebar is a drawer. |
+The browser tests in `e2e/` make these pictures with the real app and a mock provider.
 
-`pnpm screenshots` retakes these from the demo server. Playwright is downloaded for that command only.
-CI does not install it.
+## Install from source
+
+You need Go 1.26 or newer, Rust 1.85 or newer, Node.js 22 or newer, and pnpm 10. Node.js is only for the build of the dashboard. The
+finished app does not use it.
+
+```bash
+make build
+./bin/spndr start
+./bin/spndr keys add openai
+./bin/spndr apps add my-app
+./bin/spndr caps set my-app daily 5
+```
+
+Keep the two programs `spndr` and `spndr-engine` in the same folder. `spndr-engine` runs the workflows. If it is
+missing, Spndr works and Switchyard tells you that workflows cannot run.
+
+`keys add` asks for the key in the terminal and does not show it. `apps add` prints the `spndr_` token once. Use that
+token as the API key of an OpenAI-compatible client:
+
+```bash
+OPENAI_BASE_URL=http://127.0.0.1:8787/openai/v1
+OPENAI_API_KEY=spndr_...
+```
+
+To try Spndr with a mock provider and no real key, run `bash examples/quickstart.sh`.
+
+| Provider        | Base URL for the app                    | Credential             |
+| --------------- | --------------------------------------- | ---------------------- |
+| OpenAI          | `http://127.0.0.1:8787/openai/v1`       | `Bearer spndr_...`     |
+| Anthropic       | `http://127.0.0.1:8787/anthropic`       | `x-api-key: spndr_...` |
+| OpenRouter      | `http://127.0.0.1:8787/openrouter/v1`   | `Bearer spndr_...`     |
+| Google Gemini   | `http://127.0.0.1:8787/gemini/v1beta`   | `x-goog-api-key: spndr_...` |
+| Groq            | `http://127.0.0.1:8787/groq/v1`         | `Bearer spndr_...`     |
+| Mistral         | `http://127.0.0.1:8787/mistral/v1`      | `Bearer spndr_...`     |
+| Together AI     | `http://127.0.0.1:8787/together/v1`     | `Bearer spndr_...`     |
+| DeepSeek        | `http://127.0.0.1:8787/deepseek/v1`     | `Bearer spndr_...`     |
+| xAI             | `http://127.0.0.1:8787/xai/v1`          | `Bearer spndr_...`     |
+| Ollama          | `http://127.0.0.1:8787/ollama`          | `Bearer spndr_...`     |
+| Custom          | `http://127.0.0.1:8787/custom/v1`       | `Bearer spndr_...`     |
+
+Ollama needs no provider key. A custom provider can have one.
+
+## Upgrade from 1.0.0
+
+Spndr 2 uses the same home folder, keys, apps, caps, and log. Stop the old version, then start the new one. Spndr makes
+a copy of the database first (`spndr.sqlite.v3.bak`). If you used `spndr service install`, run it again, because the old
+unit starts Node.js.
 
 ## Privacy
 
-- The daemon binds to **127.0.0.1 only** and rejects any other `Host` header.
-- Provider keys are stored in the **OS keychain** (service name `spndr`). They are not written to disk
-  and they are not logged. If the keychain cannot be opened, Spndr stops. It does not fall back to a file.
-- Each app gets a **`spndr_` token**, shown once. The database stores a SHA-256 hash and a four-character hint.
-- The sqlite log stores app, provider, model, token counts, cost, status, and time. **Not** request or
-  response bodies.
+- Spndr listens on **127.0.0.1 only** and refuses each other `Host` header.
+- Provider keys are in the **OS keychain** (service name `spndr`). Spndr does not write them to disk or to a log. If the
+  keychain does not open, Spndr stops.
+- Each app gets a **`spndr_` token**. Spndr shows it once and keeps only a SHA-256 hash and a hint of four characters.
+- `spndr.sqlite` keeps the app, provider, model, tokens, cost, status, and time. It does **not** keep prompts or answers.
+- Switchyard is different. To show you a run, it keeps the input, the output, and the steps of each run in
+  `switchyard.sqlite` on your computer. The default is 30 days. You can change this time or delete a run.
 - There is **no telemetry** and no account.
-- `SPNDR_KEYSTORE=memory` and `SPNDR_UPSTREAM_*` are test hooks. Memory mode writes keys in plaintext
-  under the Spndr home directory. Do not use it for real keys. See [docs/privacy.md](docs/privacy.md).
 
-## Quickstart
-
-Needs Node.js 22 or newer and pnpm 10. This path uses a mock provider, so you do not need a real API key.
-
-```bash
-pnpm install
-pnpm build
-bash examples/quickstart.sh
-```
-
-The script starts a mock OpenAI server, stores a fake key, creates an app with a $5 daily cap, starts
-the daemon, sends a normal request and a streaming request, and prints `spndr log`. It also checks that
-the prompt and the provider key never landed in the database or the daemon log.
-
-### Use a real provider
-
-```bash
-pnpm install
-pnpm build
-node packages/cli/dist/main.js start
-node packages/cli/dist/main.js keys add openai
-node packages/cli/dist/main.js apps add my-app
-node packages/cli/dist/main.js caps set my-app daily 5
-```
-
-`keys add` asks for the key in the terminal and does not echo it. `apps add` prints the `spndr_` token
-once. Point an OpenAI-compatible client at the proxy and use that token as the API key:
-
-```bash
-OPENAI_BASE_URL=http://127.0.0.1:8787/openai/v1 \
-OPENAI_API_KEY=spndr_... \
-node examples/chat.mjs http://127.0.0.1:8787/openai/v1/chat/completions spndr_... once "Hello"
-```
-
-Then:
-
-```bash
-node packages/cli/dist/main.js log --tail 20
-node packages/cli/dist/main.js usage --by app
-```
-
-After `pnpm build`, `pnpm spndr -- status` runs the same CLI.
-
-| Provider   | Base URL the app should use           | Auth Spndr expects     |
-| ---------- | ------------------------------------- | ---------------------- |
-| OpenAI     | `http://127.0.0.1:8787/openai/v1`     | `Bearer spndr_...`     |
-| Anthropic  | `http://127.0.0.1:8787/anthropic`     | `x-api-key: spndr_...` |
-| OpenRouter | `http://127.0.0.1:8787/openrouter/v1` | `Bearer spndr_...`     |
-| Ollama     | `http://127.0.0.1:8787/ollama`        | `Bearer spndr_...`     |
-
-Ollama does not need a provider key. The other three do. Streaming responses (SSE, and Ollama's
-native NDJSON) are passed through.
-For OpenAI and OpenRouter **chat completion** streams, Spndr adds `stream_options.include_usage` so the
-final event carries token counts. That field is not added to `/v1/responses`. See [docs/proxy.md](docs/proxy.md).
+See [docs/privacy.md](docs/privacy.md) and [docs/threat-model.md](docs/threat-model.md).
 
 ## CLI
 
@@ -109,8 +96,8 @@ Global flags work before or after the command:
 | `--json`       | Print one JSON object on stdout       |
 | `--home <dir>` | Config directory (default `~/.spndr`) |
 
-`SPNDR_HOME` sets the same directory. Files live there: `config.json`, `spndr.sqlite`, `daemon.json`,
-`daemon.log`, and `admin-token` (mode `0600`). A `pricing.json` in that directory overrides the shipped price table.
+`SPNDR_HOME` sets the same directory. Files live there: `config.json`, `spndr.sqlite`, `switchyard.sqlite`,
+`daemon.json`, `daemon.log`, and `admin-token` (mode `0600`). A `pricing.json` in that directory overrides the shipped price table.
 
 | Command                                        | What it does                                                                |
 | ---------------------------------------------- | --------------------------------------------------------------------------- |
@@ -132,6 +119,13 @@ Global flags work before or after the command:
 | `spndr log --csv usage.csv`                    | Export rows. `--csv -` writes to stdout.                                    |
 | `spndr usage [--by app]`                       | Totals by `app`, `provider`, `model`, or `day`.                             |
 | `spndr usage --csv spend.csv`                  | Export the summary.                                                         |
+| `spndr providers list`                         | The providers that Spndr can use.                                           |
+| `spndr providers custom --url <url> --input 1 --output 3` | Set one more OpenAI-compatible provider and its prices per million tokens. |
+| `spndr workflows list`                         | The Switchyard workflows.                                                   |
+| `spndr workflows run <workflow> --input "Hi" --wait` | Start a workflow and wait for the result.                             |
+| `spndr workflows import <file>`                | Make a workflow from a JSON file. `export` writes one.                      |
+| `spndr runs [id]`                              | The workflow runs, or one run.                                              |
+| `spndr switchyard on` or `off`                 | Show or hide the Switchyard tab and stop its work.                          |
 | `spndr service install`                        | Per-user launchd (macOS) or systemd (Linux) unit.                           |
 | `spndr service uninstall`                      | Remove that unit.                                                           |
 
@@ -180,10 +174,10 @@ that object on `response.usage` inside `response.completed`. Anthropic usage is 
 amount. If a successful response has no usage block, the estimate is what gets logged and a `~`
 appears in front of the cost in `spndr log`.
 
-Prices come from `packages/core/src/pricing.json` (version 1, dated 2026-11-30). That table includes
+Prices come from `internal/core/pricing.json` (version 2, dated 2026-12-31). That table includes
 `o1-pro` ($150 / $600 per million), `gpt-4.5-preview` ($75 / $150), `o3-pro` ($20 / $80), and the
 OpenRouter id `openai/o1-pro`. A model that is not listed is priced at the most expensive known rate
-for its provider (OpenAI and OpenRouter use the o1-pro tier) and `rateFor` returns `known: false`.
+for its provider (OpenAI and OpenRouter use the o1-pro tier) and the record says that the price is not known.
 When the app has an approval rule, an unknown model is held even if the estimate is under the dollar
 threshold. Copy the file to `~/.spndr/pricing.json` to override it. These numbers are for enforcement,
 not an invoice.
@@ -200,50 +194,30 @@ a hold that stops being refreshed stops counting after 15 minutes.
 
 ## Layout
 
-| Path              | What it is                                                          |
-| ----------------- | ------------------------------------------------------------------- |
-| `packages/core`   | Types, pricing, caps, keystore, sqlite. Published as `@spndr/core`. |
-| `packages/daemon` | The HTTP proxy. `@spndr/daemon`.                                    |
-| `packages/cli`    | The `spndr` command. `@spndr/cli`.                                  |
-| `packages/web`    | The dashboard served at `/ui`. `@spndr/web`.                        |
-| `examples/`       | Mock provider, a tiny client, and the offline quickstart.           |
+| Path                  | What it is                                                                   |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `cmd/spndr`           | The `spndr` program (Go).                                                    |
+| `internal/daemon`     | The proxy and the control API (Go).                                          |
+| `internal/core`, `store`, `keystore` | Prices, caps, sqlite, and the keychain (Go).                  |
+| `internal/switchyard` | Workflows, runs, schedules, webhooks, and the public API (Go).               |
+| `engine/`             | `spndr-engine`, the program that runs workflows (Rust).                      |
+| `web/`                | The dashboard (React). The Go program contains the built files.              |
+| `e2e/`                | Browser tests and pictures.                                                  |
+| `examples/`           | A mock provider, a small client, and the offline quickstart.                 |
 
-## CI
+## Checks
 
-Every push and pull request runs five checks. Each one is its own job. A failure prints a GitHub
-`::error::` annotation with the command to run locally, and the **CI summary** job lists pass or fail
-for each check.
+`make check` runs all checks except the browser tests. CI runs the same checks on Linux, macOS, and Windows.
 
-| Job                         | What it proves                                                             | Local command                                                  |
-| --------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Lint, format, and typecheck | Prettier, ESLint, and `tsc`                                                | `pnpm format:check && pnpm lint && pnpm typecheck`             |
-| Build and unit tests        | Packages build, unit and proxy tests pass                                  | `pnpm build && pnpm test`                                      |
-| Daemon smoke test           | A real process answers `/health`, quickstart works                         | `pnpm build && pnpm test:smoke && bash examples/quickstart.sh` |
-| Spend-cap enforcement       | Over cap is 402, under cap is forwarded, including an in-flight hold       | `pnpm test:caps`                                               |
-| Usage logging               | Rows land in sqlite with tokens and cost, and without prompt or reply text | `pnpm test:usage`                                              |
+| Command            | What it proves                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `make lint`        | Format, `go vet`, clippy, ESLint, and types.                                          |
+| `make test`        | The tests of the Go app, the Rust engine, and the dashboard.                          |
+| `make e2e`         | Real programs: caps and approvals apply to workflows, and a run continues after a restart. |
+| `make quickstart`  | The offline quickstart works and no prompt is in the log.                             |
+| `cd e2e && pnpm test` | The screens work in Chrome.                                                        |
 
-CI sets `SPNDR_KEYSTORE=memory` so it does not need an OS keychain. Provider calls in tests go to a
-local stub. Nothing in CI contacts OpenAI, Anthropic, OpenRouter, or Ollama.
-
-`pnpm check` runs the local commands above.
-
-## Roadmap
-
-1. **CLI and local daemon** (this tree). Pass-through proxy, keychain, app tokens, caps, usage log, CI.
-2. **Background service and API.** Done in this tree: `spndr service install` / `uninstall`, versioned
-   `/api/v1`, and `/api/v1/events`. The CLI uses that API.
-3. **Approvals.** Done in this tree: `spndr approvals set <app> --above 0.50`, a held-request queue,
-   `spndr approve --watch`, and a timeout that denies. Approval events go out on `/api/v1/events`.
-4. **Local web dashboard.** Done in this tree. Open `http://127.0.0.1:8787/ui` after `spndr start`
-   and enter the code from `spndr pair`. The console is a collapsible sidebar (Monitor and Configure),
-   a top bar with the live connection, an app filter, and alerts, plus a Settings dialog. `/settings`
-   opens that dialog. The session cookie is HttpOnly, SameSite=Strict, and scoped to `/api`. CSRF
-   covers dashboard reads and writes. The event stream sends the cookie and cannot set the CSRF
-   header. `spndr sessions revoke` ends those sessions. Provider keys are not shown.
-5. **Release prep.** The threat model, a Homebrew formula draft, and a GitHub Pages workflow for a
-   mock-data demo are in the tree. npm publish, a real Homebrew tap, and turning Pages on need the
-   owner's credentials, so those steps are not done. See [docs/release.md](docs/release.md) and
-   [docs/threat-model.md](docs/threat-model.md).
+No check calls a real provider.
 
 ## Contributing
 
@@ -254,3 +228,6 @@ not a public issue.
 
 © 2026 Ghostbyte Studios. Spndr is free software: you can share and change it under the
 [GNU General Public License v3.0 or later](LICENSE).
+
+Spndr contains code from Switchyard, which has the MIT licence: the workflow engine, the workflow screens, and the
+examples. See [LICENSE-SWITCHYARD](LICENSE-SWITCHYARD).

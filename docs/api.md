@@ -7,7 +7,7 @@ Every `/api/v1` route needs one of these credentials. A request with neither is 
 - **Admin token.** The first time the daemon starts it writes a random token to `~/.spndr/admin-token` (mode `0600`) and reuses that file on later starts. The CLI reads it and sends `Authorization: Bearer …`. The token does not start with `spndr_`. Comparison is constant time.
 - **Dashboard session.** A paired browser sends the `spndr_session` cookie (`HttpOnly`, `SameSite=Strict`, `Path=/api`) and the `x-csrf-token` header. `GET /session` may omit the CSRF header so the page can learn the token after a reload. `GET /events` may omit it because `EventSource` cannot set headers. The cookie is still required. Other reads and every write need both.
 
-An app token (`spndr_…`) is only for the proxy (`/openai`, `/anthropic`, `/openrouter`, `/ollama`). It never authorizes `/api/v1`. If a request presents an `Authorization` header, that header has to be the admin token. A wrong bearer is not ignored in favor of a cookie.
+An app token (`spndr_…`) is only for the proxy (`/openai`, `/anthropic`, and the other provider paths). It never authorizes `/api/v1`. If a request presents an `Authorization` header, that header has to be the admin token. A wrong bearer is not ignored in favor of a cookie.
 
 If the request includes an `Origin` header, it has to be this daemon's own loopback origin: `http://127.0.0.1:<port>`, `http://localhost:<port>`, or `http://[::1]:<port>`. `Sec-Fetch-Site: cross-site` is rejected. That check sits beside the `Host` check.
 
@@ -35,6 +35,9 @@ If the request includes an `Origin` header, it has to be this daemon's own loopb
 | GET    | `/api/v1/approvals`           | Held requests. `?status=pending` filters. Metadata only                  |
 | POST   | `/api/v1/approvals/:id`       | `{ "decision": "allow" }` or `"deny"`                                    |
 
+| GET, PUT, DELETE | `/api/v1/providers/custom` | The custom provider: `{ "baseUrl", "inputPerMillion", "outputPerMillion" }` |
+| GET    | `/api/v1/switchyard/…`        | Switchyard. See [switchyard.md](switchyard.md)                           |
+
 A request whose estimate is above the app's threshold waits in memory. The body is not written to sqlite. `spndr approve --watch` prints new holds. `spndr approve <id> allow` or `deny` resolves one. If nobody answers before the timeout, Spndr denies the request.
 
 Prices are the versioned file shipped with Spndr, or `~/.spndr/pricing.json` when that file exists. A completed request is settled from the provider's usage block: token counts, Anthropic cache tokens (cache writes at 1.25× input, cache reads at 0.1×), or OpenRouter's `usage.cost` when that field is present. The estimate is only a hold so the cap can be checked before the call. A model missing from the table is priced at the most expensive listed rate for that provider, and the proxy holds it for approval when the app has an approval rule. Paths outside the priced set (see [proxy.md](proxy.md)) are refused with **403** `endpoint_not_priceable`, or held the same way.
@@ -46,4 +49,4 @@ spndr service install
 spndr service uninstall
 ```
 
-On macOS this writes `~/Library/LaunchAgents/com.ghostbytestudios.spndr.plist` and bootstraps it with `launchctl`. `KeepAlive` is `{ SuccessfulExit: false }`, so a clean stop is not started again. On Linux it writes `~/.config/systemd/user/spndr.service` and runs `systemctl --user enable --now`. `Restart=on-failure` does not relaunch the unit after `systemctl --user stop` or a zero exit. The unit runs `spndr start --foreground` with `SPNDR_HOME` set. Windows is not supported. `spndr stop` uses `launchctl bootout` or `systemctl --user stop` when that unit is installed.
+On macOS this writes `~/Library/LaunchAgents/com.ghostbytestudios.spndr.plist` and bootstraps it with `launchctl`. `KeepAlive` is `{ SuccessfulExit: false }`, so a clean stop is not started again. On Linux it writes `~/.config/systemd/user/spndr.service` and runs `systemctl --user enable --now`. `Restart=on-failure` does not relaunch the unit after `systemctl --user stop` or a zero exit. The unit runs `spndr start --foreground` with `SPNDR_HOME` set. The unit has the full path of the `spndr` program, thus run `spndr service install` again if you move it. Windows is not supported. `spndr stop` uses `launchctl bootout` or `systemctl --user stop` when that unit is installed.

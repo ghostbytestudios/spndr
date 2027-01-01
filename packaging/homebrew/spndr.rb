@@ -1,17 +1,21 @@
-# DRAFT. Do not tap or install this until the owner cuts a release.
-# A real formula needs a tagged tarball URL and a sha256, which means a
-# GitHub release. Creating that release needs the owner's credentials.
 class Spndr < Formula
-  desc "Local-first API key and spend-cap proxy for AI providers"
-  homepage "https://github.com/ghostbytestudios/Spendgate"
-  license "GPL-3.0-or-later"
-  depends_on "node"
+  desc "Spend caps and workflows for AI models, on your own computer"
+  homepage "https://github.com/ghostbytestudios/spndr"
+  version "2.0.0"
+  license all_of: ["GPL-3.0-or-later", "MIT"]
 
   def install
-    odie "Draft formula only. Tag a release, fill in url and sha256, then install."
+    odie "Draft formula only. Add the url and sha256 of each archive from the release, then install."
+    bin.install "spndr", "spndr-engine"
+  end
+
+  service do
+    run [opt_bin/"spndr", "start", "--foreground"]
+    keep_alive successful_exit: false
   end
 
   test do
-    system "true"
+    assert_match version.to_s, shell_output("#{bin}/spndr --version")
+    assert_match version.to_s, shell_output("#{bin}/spndr-engine version")
   end
 end

@@ -15,6 +15,13 @@ The prefix is stripped and the rest of the path and query string are appended to
 | `/openai/v1/chat/completions`        | `https://api.openai.com/v1/chat/completions`    |
 | `/anthropic/v1/messages`             | `https://api.anthropic.com/v1/messages`         |
 | `/openrouter/v1/chat/completions`    | `https://openrouter.ai/api/v1/chat/completions` |
+| `/gemini/v1beta/models/…`            | `https://generativelanguage.googleapis.com/...` |
+| `/groq/v1/chat/completions`          | `https://api.groq.com/openai/v1/...`            |
+| `/mistral/v1/chat/completions`       | `https://api.mistral.ai/v1/...`                 |
+| `/together/v1/chat/completions`      | `https://api.together.xyz/v1/...`               |
+| `/deepseek/v1/chat/completions`      | `https://api.deepseek.com/v1/...`               |
+| `/xai/v1/chat/completions`           | `https://api.x.ai/v1/...`                       |
+| `/custom/v1/chat/completions`        | The address that you set                        |
 | `/ollama/api/chat` or `/ollama/v1/…` | `http://127.0.0.1:11434/...`                    |
 
 ## Priced paths
@@ -26,6 +33,10 @@ Spndr forwards a `POST` only when it can price the call from tokens. Anything el
 | OpenAI     | `/v1/chat/completions`, `/v1/responses`, `/v1/embeddings`                                                                  |
 | Anthropic  | `/v1/messages`                                                                                                             |
 | OpenRouter | `/v1/chat/completions`                                                                                                     |
+| Gemini     | `/v1beta/models/{model}:generateContent`, `:streamGenerateContent`, `/v1beta/openai/chat/completions`                      |
+| Groq, DeepSeek, xAI | `/v1/chat/completions`                                                                                            |
+| Mistral, Together   | `/v1/chat/completions`, `/v1/embeddings`                                                                          |
+| Custom     | `/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`                                                                |
 | Ollama     | `/api/chat`, `/api/generate`, `/api/embed`, `/api/embeddings`, `/v1/chat/completions`, `/v1/completions`, `/v1/embeddings` |
 
 `GET` and `HEAD` are read-only. `/v1/models`, `/v1/models/{id}`, and Ollama `/api/tags` are forwarded and recorded at $0. They do not need an approval.
@@ -34,12 +45,13 @@ Any other method or path returns **403** with `error.type` of `endpoint_not_pric
 
 ## Authentication
 
-The app sends `Authorization: Bearer spndr_...` or `x-api-key: spndr_...`. Spndr looks up the hash.
+The app sends `Authorization: Bearer spndr_...`, `x-api-key: spndr_...`, or `x-goog-api-key: spndr_...`. Spndr looks up the hash.
 Unknown or missing tokens get **401** and the provider is not called.
 
 The provider key is added on the way out:
 
-- OpenAI and OpenRouter: `Authorization: Bearer <provider key>`
+- Google Gemini: `x-goog-api-key: <provider key>`
+- Each other provider with a key: `Authorization: Bearer <provider key>`
 - Anthropic: `x-api-key: <provider key>` and `anthropic-version: 2023-06-01` when the client did not set one
 - Ollama: no provider key
 
@@ -53,9 +65,8 @@ NDJSON when `stream` is omitted. `stream: false` is one JSON object and is buffe
 
 Hop-by-hop headers are removed in both directions: `Connection` and any header it names,
 `Keep-Alive`, `Proxy-*`, `TE`, `Trailer`, `Transfer-Encoding`, and `Upgrade`. `Expect`, `Host`, and
-`Content-Length` are also removed on the way out. The body Spndr sends is the one it re-encoded, and
-Node's fetch rejects those headers. `Content-Encoding` is not copied back, because Node has already
-decoded the body.
+`Content-Length` are also removed on the way out. Spndr sets these from the body that it sends. `Content-Encoding` is not copied back, because
+Spndr has already decoded the body. Spndr does not follow a redirect from a provider. The app gets the redirect response.
 
 `Cookie`, `Origin`, `Referer`, and `Sec-Fetch-*` are not forwarded. The client's Spndr token
 (`Authorization` or `x-api-key`) is removed. The only credential added upstream is the provider key
@@ -74,7 +85,7 @@ then closes the remaining sockets.
 
 ## Settlement
 
-OpenAI and OpenRouter **chat completion** streams get `stream_options.include_usage: true` added when
+**Chat completion** streams of OpenAI, OpenRouter, Groq, Together AI, DeepSeek, and xAI get `stream_options.include_usage: true` added when
 the client set `stream: true` and did not already ask for usage. `/v1/responses` does not get that
 field. The Responses API puts usage on the completed object (`usage` for a normal response,
 `response.usage` on the `response.completed` stream event).
@@ -98,3 +109,12 @@ dropped when the daemon starts. A hold that stops being refreshed stops counting
 If the client disconnects or the call times out after the provider was contacted, Spndr settles from
 the usage it already saw. With no usage block, it charges the reserved estimate, or a higher estimate
 when the output bytes already streamed imply more tokens. That row is not $0. A read-only call stays $0.
+
+Gemini usage is read from `usageMetadata`. Its output limit is `generationConfig.maxOutputTokens`. A custom provider uses
+the two prices that you set for each model.
+
+## Requests from workflows
+
+Switchyard sends the model calls of a workflow to this same proxy. Spndr makes a token for each run
+(`spndr_run_…`) and keeps it only in memory. The token belongs to the app of the workflow and stops with the run. The
+usage row of such a request has the id of the run. See [switchyard.md](switchyard.md).

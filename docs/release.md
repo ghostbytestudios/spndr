@@ -1,25 +1,29 @@
 # Release
 
-Nothing in this repository publishes a package, a Homebrew tap, or a GitHub release. Those steps need the owner's credentials.
+Nothing in this repository publishes a release by itself. The owner does these steps.
 
-## npm
+## Make a release
 
-`@spndr/cli`, `@spndr/core`, and `@spndr/daemon` are `"private": true`, so `npm publish` refuses them. The CLI bin is `spndr` and points at `packages/cli/dist/main.js`. It depends on the other two workspace packages, which are not on the public registry.
+1. Set the version in `internal/core/base.go`, `engine/Cargo.toml`, `web/package.json`, and `CHANGELOG.md`.
+2. Merge to `main` and wait until CI passes.
+3. Push a tag, for example `v2.0.0`.
 
-To publish, the owner would:
+The **Release** workflow builds `spndr` and `spndr-engine` for Linux, macOS, and Windows. It makes a **draft** release with the archives and
+`SHA256SUMS`. Examine the draft and publish it by hand.
 
-1. Create an npm token and run the publish themselves. Do not put the token in the repo.
-2. Publish `@spndr/core` and `@spndr/daemon` before `@spndr/cli`, or bundle the CLI into one file first. The workspace protocol (`workspace:*`) is not valid on the public registry as-is.
-3. Remove `"private": true` only on the packages they intend to ship.
+You can also start the workflow by hand. Then it builds the archives and makes no release.
 
-This tree does not do those steps.
+## Signatures
+
+The programs are not signed. macOS and Windows show a warning when a person opens a downloaded program that has no signature. To prevent this, the
+owner needs an Apple Developer account and a Windows code-signing certificate. Put their keys in the secrets of the repository, not in the files.
 
 ## Homebrew
 
-`packaging/homebrew/spndr.rb` is a draft. It has no tarball URL and no checksum, and `brew install` stops with an explanation. Filling those in needs a tagged GitHub release, which needs the owner's permission to push a tag and publish the formula to a tap.
+`packaging/homebrew/spndr.rb` is a draft. Put the address and the checksum of each archive in it after the release. Then
+publish it in a tap.
 
 ## GitHub Pages
 
-`.github/workflows/pages.yml` builds the dashboard in demo mode (mock data, no daemon, no keys) on `main`. It deploys that build only when GitHub Pages is already enabled and the source is GitHub Actions. If Pages is off, the workflow says so and skips the deploy instead of failing on a 404. Turning Pages on, and choosing GitHub Actions as the source, is a repository setting only the owner can save.
-
-The project site path is `https://ghostbytestudios.github.io/<repository>/`. The workflow sets `VITE_BASE` from the repository name, so renaming Spendgate to Spndr does not require a workflow edit.
+`.github/workflows/pages.yml` builds the dashboard with sample data on `main`. It has no daemon and no keys. It deploys
+only when GitHub Pages is on and its source is GitHub Actions. The owner sets this in the settings of the repository.

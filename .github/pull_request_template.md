@@ -4,9 +4,9 @@
 
 ## How I checked it
 
-- [ ] `pnpm run typecheck` passes
-- [ ] `pnpm test` passes
-- [ ] `pnpm test:smoke` passes (after `pnpm build`)
-- [ ] `bash examples/quickstart.sh` passes
+- [ ] `make lint` passes
+- [ ] `make test` passes
+- [ ] `make e2e` passes
+- [ ] `make quickstart` passes
 
 By opening this pull request, I agree my contribution is released under the project's GPL-3.0-or-later licence.

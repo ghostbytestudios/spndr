@@ -14,9 +14,24 @@ Spndr runs on your machine. It is a proxy, not an account.
 | Dashboard session | A hash and an expiry in `~/.spndr/sessions.json`                 |
 | Process log       | `~/.spndr/daemon.log` (route, status, cost, request id)          |
 
+| Workflows and runs | `~/.spndr/switchyard.sqlite`. See the next section              |
+| Secrets of Switchyard | OS keychain, service `spndr`, one entry for each connection and webhook |
+
 The home directory is created mode `0700`. The database, config, and log are mode `0600`.
 
-## What is not stored
+## What Switchyard stores
+
+Switchyard keeps the input, the output, and the steps of each run, which include the text of the agents. It needs them to show a run and
+to continue a run after an approval. They are in `switchyard.sqlite`, mode `0600`, on your computer. They are not in
+`spndr.sqlite` or in the daemon log.
+
+Switchyard deletes a finished run after 30 days. You can set a different time in Settings, or 0 to keep all runs. You can
+also delete one run. API keys of Switchyard are stored as a SHA-256 hash.
+
+Before Switchyard stores a step, it removes the run token, the secrets of the connections, and text that looks like an API
+key.
+
+## What the proxy does not store
 
 Prompts, completions, tool arguments, images, and embeddings are not written to sqlite or the daemon
 log. They are held in memory only for as long as it takes to forward the bytes and read a usage block.
@@ -32,8 +47,10 @@ not add analytics, and it does not phone home. The dashboard session cookie, `Or
 `Sec-Fetch-*` are removed first. The app token is replaced with that provider's key and is not sent
 upstream.
 
-`SPNDR_UPSTREAM_OPENAI`, `SPNDR_UPSTREAM_ANTHROPIC`, `SPNDR_UPSTREAM_OPENROUTER`, and
-`SPNDR_UPSTREAM_OLLAMA` replace that provider's base URL. The daemon logs a warning when one is set,
+A workflow can also call the addresses, connections, and MCP servers that you put in it. The data that you put in such a
+step goes to that address.
+
+`SPNDR_UPSTREAM_OPENAI` and the same variable for each other provider replace that provider's base URL. The daemon logs a warning when one is set,
 because the provider key is sent there. They exist so tests can use a local stub.
 
 ## Test keystore
