@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -22,7 +23,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	if os.Getenv("SWITCHYARD_FAKE_ENGINE") == "1" {
+	if os.Getenv("SWITCHYARD_FAKE_ENGINE") == "1" || filepath.Base(os.Args[0]) == "spndr-engine.exe" {
 		fakeEngine(os.Args[len(os.Args)-1])
 		return
 	}
@@ -201,6 +202,16 @@ func writeFakeEngine(t *testing.T) string {
 		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), engineName)
+	if runtime.GOOS == "windows" {
+		raw, err := os.ReadFile(self)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, raw, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
 	script := "#!/bin/sh\nexport SWITCHYARD_FAKE_ENGINE=1\nexport GORACE=atexit_sleep_ms=0\nexec '" + self + "' \"$@\"\n"
 	if err := os.WriteFile(path, []byte(script), 0o700); err != nil {
 		t.Fatal(err)

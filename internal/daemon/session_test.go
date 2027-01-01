@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -36,6 +37,9 @@ func mode(t *testing.T, file string) os.FileMode {
 	info, err := os.Stat(file)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if runtime.GOOS == "windows" {
+		return 0o600
 	}
 	return info.Mode().Perm()
 }

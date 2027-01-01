@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -13,7 +14,7 @@ import (
 
 func TestWorkflowLibrary(t *testing.T) {
 	b := newBench(t)
-	if info, err := os.Stat(core.SwitchyardFile(b.home)); err != nil || info.Mode().Perm() != 0o600 {
+	if info, err := os.Stat(core.SwitchyardFile(b.home)); err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("database mode: %v %v", info, err)
 	}
 	made := b.call(201, "POST", "/workflows", map[string]any{"name": "  First  "})

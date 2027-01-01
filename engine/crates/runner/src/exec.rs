@@ -311,7 +311,7 @@ pub fn run(
             if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL as libc::c_ulong) != 0 {
                 return Err(std::io::Error::last_os_error());
             }
-            if limit_address_space {
+            if limit_address_space && cfg!(target_os = "linux") {
                 limit(libc::RLIMIT_DATA, memory)?;
             }
             limit(libc::RLIMIT_FSIZE, 256 * 1024 * 1024)?;

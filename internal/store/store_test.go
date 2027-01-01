@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"database/sql"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -115,7 +116,7 @@ func TestTokenHashCapsAndUsage(t *testing.T) {
 	for _, suffix := range []string{"", "-wal", "-shm"} {
 		info, err := os.Stat(core.DatabaseFile(home) + suffix)
 		must(t, err)
-		if info.Mode().Perm() != 0o600 {
+		if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 			t.Fatalf("%s has mode %o", suffix, info.Mode().Perm())
 		}
 	}
@@ -321,7 +322,7 @@ func TestMigrationsKeepDataAndMakeABackup(t *testing.T) {
 		backup := core.DatabaseFile(home) + ".v" + string(rune('0'+steps)) + ".bak"
 		info, err := os.Stat(backup)
 		must(t, err)
-		if info.Mode().Perm() != 0o600 {
+		if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 			t.Fatalf("the backup has mode %o", info.Mode().Perm())
 		}
 		db, err := sql.Open("sqlite", backup)

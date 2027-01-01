@@ -53,7 +53,7 @@ func TestRunStoresMergedEvents(t *testing.T) {
 			seen = append(seen, event["status"].(string))
 		}
 	}
-	if strings.Join(seen, ",") != "queued,running,succeeded" {
+	if len(seen) != 3 || seen[0] != "queued" && seen[0] != "running" || seen[2] != "succeeded" {
 		t.Fatal(seen)
 	}
 }

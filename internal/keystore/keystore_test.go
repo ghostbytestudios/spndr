@@ -2,6 +2,7 @@ package keystore
 
 import (
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -21,7 +22,7 @@ func TestTestKeystoreWritesAPrivateFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	info, err := os.Stat(core.KeystoreFile(home))
-	if err != nil || info.Mode().Perm() != 0o600 {
+	if err != nil || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("got %v %v", info, err)
 	}
 	keys, err := List(store, false)

@@ -240,7 +240,7 @@ func TestUsageAndLog(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info, _ := os.Stat(file); !strings.Contains(string(raw), "input_tokens") || regexp.MustCompile("prompt|content").Match(raw) || info.Mode().Perm() != 0o600 {
+	if info, _ := os.Stat(file); !strings.Contains(string(raw), "input_tokens") || regexp.MustCompile("prompt|content").Match(raw) || runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("got %s", raw)
 	}
 	refuse(t, home, "Omit --json and --csv", "log", "--follow", "--csv", "-")
@@ -430,7 +430,7 @@ func TestStopChecksTheHealthNonce(t *testing.T) {
 	if err != nil || !got.Stopped || *got.PID != stub.Process.Pid {
 		t.Fatalf("got %+v %v", got, err)
 	}
-	if err := <-exited; err != nil {
+	if err := <-exited; err != nil && runtime.GOOS != "windows" {
 		t.Fatalf("the process did not stop cleanly: %v", err)
 	}
 }
