@@ -145,7 +145,7 @@ step('runs a workflow through the spend caps', async () => {
 step('opens every Switchyard screen', async () => {
   await spndr.api('POST', '/switchyard/variables', { name: 'support_name', value: 'The support team' });
   await spndr.api('POST', '/switchyard/api-keys', { name: 'Website' });
-  await spndr.api('POST', '/switchyard/connections', { name: 'Help desk', kind: 'bearer', host: 'api.example.com', secret: 'not-a-real-secret' });
+  await spndr.api('POST', '/switchyard/connections', { name: 'help_desk', kind: 'bearer', host: 'api.example.com', secret: 'not-a-real-secret' });
   await nav().getByRole('link', { name: /Workflows/ }).click();
   await expect(title('Workflows')).toBeVisible();
   await picture('09-switchyard-workflows');
