@@ -9,6 +9,8 @@ Spndr is a local proxy. The person running it is the operator. The things it pro
 | Provider API keys       | OS keychain, service `spndr`                           |
 | App tokens              | SHA-256 in sqlite. The raw token is shown once         |
 | Prompts and completions | Memory only, for the duration of the proxied request   |
+| Workflow runs           | `~/.spndr/switchyard.sqlite`, mode `0600`              |
+| Connection secrets      | OS keychain, service `spndr`                           |
 | Spend history           | sqlite under `~/.spndr`                                |
 | Admin token             | `~/.spndr/admin-token`, mode `0600`                    |
 | Dashboard session       | HttpOnly cookie (`Path=/api`). Hash and expiry on disk |
@@ -36,6 +38,16 @@ Anything that can run code as the same user can read `~/.spndr`, including the a
 **A held approval.** The body stays in the daemon process. The queue row stores the estimate and the model. Timeout denies the request and releases the reservation. Restarting the daemon drops in-memory holds; expired rows are marked expired on the next open.
 
 **DNS rebinding.** The Host check rejects a name that is not `localhost` or `127.0.0.1`. The origin allowlist also rejects a page whose origin is not the daemon's own host and port.
+
+**A workflow that tries to spend too much.** A workflow has no provider key. It gets a token for one run, and that token works only on the proxy. The caps and the approval rule of its app apply. When the run stops, the token stops. Each run has a limit for the number of stored events and for the size of its output.
+
+**A workflow that calls a private address.** HTTP steps, custom tools, and MCP servers refuse private and local addresses. You can permit them in Settings. The engine checks the address after the name lookup, and again after a redirect. A connection secret goes only to the host of that connection.
+
+**A webhook from a stranger.** A webhook needs a signature with the secret of that workflow. Stripe and Standard Webhooks signatures also have a time limit of five minutes, and Switchyard refuses the same delivery a second time. A plain HMAC signature has no time. Thus a person who can read such a request can send it again.
+
+**A code node.** Code nodes are off by default. A code node runs as your own user. It has an empty environment, a time limit, and a memory limit, but it is not a full sandbox: it can read your files and use the network. Turn code nodes on only for code that you trust, and read the code of a workflow before you import it.
+
+**Text that tries to control an agent.** A model can follow instructions that it finds in an input or on a page. Put an approval step before each step that sends, pays, or deletes.
 
 ## What this does not cover
 

@@ -83,3 +83,28 @@ spndr sessions revoke
 dashboard accepts either case. Five wrong attempts discard it. `spndr sessions revoke` deletes every
 dashboard session in the home directory. A browser that was paired has to pair again. The command
 does not need the daemon to be running. The server also expires a session after 30 days.
+
+## Workflows
+
+```bash
+spndr workflows list
+spndr workflows run "Customer reply" --input "I was charged twice." --wait
+spndr workflows export "Customer reply" reply.json
+spndr workflows import reply.json
+spndr runs
+spndr runs <run-id>
+spndr switchyard off
+```
+
+A workflow argument is a name or an id. `--wait` stays until the run stops or waits for an approval. `spndr switchyard off`
+stops new runs, schedules, and webhooks. It does not delete data, and the proxy continues.
+
+## A custom provider
+
+```bash
+spndr providers custom --url https://models.example.com --input 1 --output 3
+spndr keys add custom
+```
+
+The two numbers are the prices in US dollars for one million input tokens and one million output tokens. Spndr uses them
+for each model of this provider. The address must answer OpenAI-compatible requests under `/v1`.

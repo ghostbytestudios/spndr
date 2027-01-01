@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Offline quickstart: mock provider, local daemon, one app, a cap, then the log.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CLI="$ROOT/packages/cli/dist/main.js"
-if [[ ! -f "$CLI" ]]; then
-  echo "Build Spndr first: pnpm build" >&2
+CLI="${SPNDR_BIN:-$ROOT/bin/spndr}"
+if [[ ! -x "$CLI" ]]; then
+  echo "Build Spndr first: make build" >&2
   exit 1
 fi
 
@@ -13,7 +12,7 @@ TMP="$(mktemp -d)"
 MOCK_PID=""
 cleanup() {
   if [[ -n "${SPNDR_HOME:-}" ]]; then
-    node "$CLI" stop >/dev/null 2>&1 || true
+    "$CLI" stop >/dev/null 2>&1 || true
   fi
   if [[ -n "$MOCK_PID" ]]; then
     kill "$MOCK_PID" >/dev/null 2>&1 || true
@@ -42,20 +41,19 @@ export SPNDR_HOME="$TMP/home"
 export SPNDR_KEYSTORE=memory
 export SPNDR_UPSTREAM_OPENAI="http://127.0.0.1:${MOCK_PORT}"
 
-# Keys, apps, and caps go through the local API, so the daemon has to be up first.
 DAEMON_PORT="$(node -e 'const net = require("net"); const server = net.createServer(); server.listen(0, "127.0.0.1", () => { process.stdout.write(String(server.address().port)); server.close(); });')"
-node "$CLI" start --port "$DAEMON_PORT"
+"$CLI" start --port "$DAEMON_PORT"
 
-node "$CLI" keys add openai --key sk-test-not-real >/dev/null
-APP_JSON="$(node "$CLI" --json apps add demo)"
+"$CLI" keys add openai --key sk-test-not-real >/dev/null
+APP_JSON="$("$CLI" --json apps add demo)"
 TOKEN="$(node --input-type=module -e 'const parsed = JSON.parse(process.argv[1]); if (!parsed.token) process.exit(1); process.stdout.write(parsed.token)' "$APP_JSON")"
-node "$CLI" caps set demo daily 5 >/dev/null
+"$CLI" caps set demo daily 5 >/dev/null
 
 PROMPT='hello from quickstart'
 node "$ROOT/examples/chat.mjs" "http://127.0.0.1:${DAEMON_PORT}/openai/v1/chat/completions" "$TOKEN" once "$PROMPT" | grep -q 'hello from the mock'
 node "$ROOT/examples/chat.mjs" "http://127.0.0.1:${DAEMON_PORT}/openai/v1/chat/completions" "$TOKEN" stream 'stream please' | grep -q '\[DONE\]'
 
-LOG="$(node "$CLI" log --app demo)"
+LOG="$("$CLI" log --app demo)"
 echo "$LOG" | grep -q 'gpt-4o-mini'
 echo "$LOG" | grep -q 'demo'
 
@@ -74,4 +72,40 @@ if grep -a -q 'sk-test-not-real' "$SPNDR_HOME/daemon.log"; then
   exit 1
 fi
 
-echo "Quickstart ok: daemon, app cap, proxy, and usage log."
+WORKFLOW="$TMP/workflow.json"
+cat > "$WORKFLOW" <<'JSON'
+{
+  "format": "switchyard.workflow/v1",
+  "name": "Quickstart reply",
+  "description": "",
+  "graph": {
+    "nodes": [
+      { "id": "start", "name": "Start", "type": "trigger", "position": { "x": 0, "y": 0 }, "config": {} },
+      {
+        "id": "writer",
+        "name": "Writer",
+        "type": "agent",
+        "position": { "x": 0, "y": 110 },
+        "config": { "model": "openai", "modelName": "gpt-4o-mini", "prompt": "{{ $input.text }}" }
+      },
+      {
+        "id": "result",
+        "name": "Result",
+        "type": "output",
+        "position": { "x": 0, "y": 220 },
+        "config": { "template": "{{ nodes.writer.output.text }}" }
+      }
+    ],
+    "edges": [
+      { "id": "a", "source": "start", "target": "writer" },
+      { "id": "b", "source": "writer", "target": "result" }
+    ],
+    "state": {}
+  }
+}
+JSON
+"$CLI" workflows import "$WORKFLOW" >/dev/null
+"$CLI" workflows run "Quickstart reply" --input 'workflow please' --wait | grep -q 'hello'
+"$CLI" log --app switchyard | grep -q 'gpt-4o-mini'
+
+echo "Quickstart ok: daemon, app cap, proxy, usage log, and one workflow."

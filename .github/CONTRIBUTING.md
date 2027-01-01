@@ -11,27 +11,24 @@ Found a security problem? Please don't open a public issue. See the [security po
 
 ## Working on the code
 
-Needs Node 22 or newer and pnpm 10.
+You need Go 1.26 or newer, Rust 1.85 or newer, Node.js 22 or newer, and pnpm 10.
 
 ```bash
+make build
+make test
+make lint
+make e2e quickstart
+```
+
+The browser tests use Chrome:
+
+```bash
+cd e2e
 pnpm install
-pnpm build
-pnpm test
-bash examples/quickstart.sh
-```
-
-`pnpm test` runs the full Vitest suite. That is the command CI uses. `pnpm -r test` runs each workspace package's `test` script, including `@spndr/scripts` for `scripts/*.test.ts`, and covers the same files.
-
-Before you open a pull request:
-
-```bash
-pnpm format:check
-pnpm lint
-pnpm typecheck
 pnpm test
 ```
 
-CI runs those as separate jobs, plus a daemon health check, a spend-cap check, and a usage-log check.
+`cd web && pnpm build:demo` builds the dashboard with sample data. To work on the dashboard, run `cd web && pnpm dev`.
 
 ## Pull requests
 

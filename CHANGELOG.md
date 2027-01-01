@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.0.0
+
+Spndr and Switchyard are one product. Spndr is the main app. Switchyard is a tab in it.
+
+### New
+
+- The Switchyard tab: draw workflows, run them, approve steps, and see each run. It has schedules, webhooks, variables, connections, custom tools, MCP servers, code nodes, a public API, and an import for n8n files.
+- Model calls of workflows go through the Spndr proxy. Caps, approvals, and the usage log apply to them. The cost of a run is the sum of its records in the usage log.
+- Workflow steps that wait for you are also in the Spndr queue.
+- Providers: Google Gemini, Groq, Mistral, Together AI, DeepSeek, xAI, and one custom OpenAI-compatible provider.
+- Commands: `spndr workflows`, `spndr runs`, `spndr switchyard`, and `spndr providers`.
+- A light theme and a system theme in Settings. Dark stays the default.
+
+### Changed
+
+- The proxy, the control API, the storage, and the CLI are now one Go program. The workflow engine is a Rust program. Node.js is not necessary to run Spndr.
+- The database goes from version 3 to version 4. Spndr makes a copy of the old file first.
+- Spndr does not follow redirects from a provider.
+- If you use `spndr service install`, run it again after the upgrade.
+
+### Not in this version
+
+- The sign-in, teams, roles, and workspaces of the hosted Switchyard. Spndr has one user.
+- The hosted demo, the Postgres database, and the Docker setup of Switchyard.
+
 ## 1.0.0
 
 First release of Spndr, the local-first spend-cap proxy.
