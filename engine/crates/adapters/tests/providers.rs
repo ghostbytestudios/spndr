@@ -327,6 +327,8 @@ fn an_answer_that_stops_too_early_fails_the_request() {
         let mut head = [0u8; 4096];
         let _ = stream.read(&mut head);
         let _ = write!(stream, "HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\ncontent-length: 9000\r\n\r\ndata: {{\"choices\":[]}}\n\n");
+        let _ = stream.shutdown(std::net::Shutdown::Write);
+        let _ = std::io::copy(&mut stream, &mut std::io::sink());
     });
     let failure = fail(provider_at("openai", &url).as_ref());
     assert!(failure.retryable);

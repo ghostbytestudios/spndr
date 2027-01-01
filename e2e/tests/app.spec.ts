@@ -20,7 +20,8 @@ async function picture(name: string) {
   await page.screenshot({ path: join(screens, `${name}.png`), caret: 'hide' });
 }
 
-test.describe.configure({ mode: 'serial' });
+const steps: { name: string; run: () => Promise<void> }[] = [];
+const step = (name: string, run: () => Promise<void>) => steps.push({ name, run });
 
 test.beforeAll(async ({ browser }) => {
   await mkdir(screens, { recursive: true });
@@ -40,7 +41,7 @@ test.beforeAll(async ({ browser }) => {
   await spndr.chat(notes, 'gpt-4o', 'Tidy these notes.', 400);
   await spndr.chat(notes, 'o1-pro', 'Tidy these notes.', 4000);
   await spndr.cli('approvals', 'set', 'research-agent', '--above', '0.01', '--timeout', '600');
-  const context = await browser.newContext({ baseURL: spndr.origin });
+  const context = await browser.newContext({ baseURL: spndr.origin, deviceScaleFactor: 1 });
   page = await context.newPage();
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
@@ -54,11 +55,11 @@ test.afterAll(async () => {
   await Promise.allSettled(held);
 });
 
-test('pairs the browser and opens Spndr first', async () => {
+step('pairs the browser and opens Spndr first', async () => {
   await page.goto('/ui');
   await expect(title('Pair this browser')).toBeVisible();
   await picture('00-pair');
-  await page.getByLabel('Pairing code', { exact: true }).fill(await spndr.pairingCode());
+  await page.getByRole('textbox', { name: 'Pairing code' }).fill(await spndr.pairingCode());
   await page.getByRole('button', { name: 'Pair this browser' }).click();
   await expect(title('Overview')).toBeVisible();
   await expect(product('Spndr')).toHaveAttribute('aria-current', 'true');
@@ -66,7 +67,7 @@ test('pairs the browser and opens Spndr first', async () => {
   await picture('01-spndr-overview');
 });
 
-test('shows a held request in the queue', async () => {
+step('shows a held request in the queue', async () => {
   const scraper = await spndr.addApp('deep-research');
   await spndr.cli('approvals', 'set', 'deep-research', '--above', '0.01', '--timeout', '600');
   held.push(spndr.chat(scraper, 'gpt-4o', 'Read these papers.', 6000));
@@ -77,7 +78,7 @@ test('shows a held request in the queue', async () => {
   await expect(page.getByRole('button', { name: /^Allow/ })).toHaveCount(0);
 });
 
-test('keeps every Spndr screen', async () => {
+step('keeps every Spndr screen', async () => {
   for (const [link, heading, file] of [
     [/Apps/, /Apps/, '03-spndr-apps'],
     [/Providers/, /Providers/, '04-spndr-providers'],
@@ -89,7 +90,7 @@ test('keeps every Spndr screen', async () => {
   }
 });
 
-test('creates a workflow on the canvas', async () => {
+step('creates a workflow on the canvas', async () => {
   await product('Switchyard').click();
   await expect(title('Workflows')).toBeVisible();
   await spndr.api('POST', '/switchyard/workflows', { import: replyWorkflow });
@@ -112,7 +113,7 @@ test('creates a workflow on the canvas', async () => {
   await picture('11-switchyard-palette');
 });
 
-test('runs a workflow through the spend caps', async () => {
+step('runs a workflow through the spend caps', async () => {
   await nav().getByRole('link', { name: /Workflows/ }).click();
   await page.getByRole('link', { name: 'Customer reply', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Workflow graph' })).toBeVisible();
@@ -141,7 +142,7 @@ test('runs a workflow through the spend caps', async () => {
   await picture('15-switchyard-runs');
 });
 
-test('opens every Switchyard screen', async () => {
+step('opens every Switchyard screen', async () => {
   await spndr.api('POST', '/switchyard/variables', { name: 'SUPPORT_NAME', value: 'The support team' });
   await spndr.api('POST', '/switchyard/api-keys', { name: 'Website' });
   await spndr.api('POST', '/switchyard/connections', { name: 'Help desk', kind: 'bearer', host: 'api.example.com', secret: 'not-a-real-secret' });
@@ -160,7 +161,7 @@ test('opens every Switchyard screen', async () => {
   }
 });
 
-test('turns Switchyard off and on in the settings', async () => {
+step('turns Switchyard off and on in the settings', async () => {
   await page.goto('/ui/settings');
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('tab', { name: 'Switchyard' }).or(dialog.getByRole('button', { name: 'Switchyard', exact: true })).first().click();
@@ -172,7 +173,7 @@ test('turns Switchyard off and on in the settings', async () => {
   await spndr.cli('switchyard', 'on');
 });
 
-test('fits a phone and a light theme', async () => {
+step('fits a phone and a light theme', async () => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [path, file] of [
     ['/ui', '30-phone-overview'],
@@ -196,6 +197,17 @@ test('fits a phone and a light theme', async () => {
   await picture('41-light-builder');
 });
 
-test('has no page errors', () => {
-  expect(problems).toEqual([]);
+test('the real app works in a browser', async () => {
+  test.setTimeout(300_000);
+  for (const { name, run } of steps) {
+    await test.step(name, async () => {
+      try {
+        await run();
+      } catch (error) {
+        await picture(`failed-${steps.findIndex((item) => item.name === name)}`).catch(() => undefined);
+        expect.soft(String(error), name).toBe('');
+      }
+    });
+  }
+  expect.soft(problems, 'page errors').toEqual([]);
 });

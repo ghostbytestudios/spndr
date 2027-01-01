@@ -217,6 +217,14 @@ jobs:
             e2e/screens
             e2e/test-results
           retention-days: 14
+      - name: Print the pictures
+        if: always() && !cancelled()
+        run: |
+          for file in e2e/screens/*.png; do
+            echo "PICTURE $(basename "$file")"
+            base64 -w 4000 "$file"
+            echo "PICTURE-END"
+          done
       - name: Report check result
         if: always() && !cancelled()
         shell: bash

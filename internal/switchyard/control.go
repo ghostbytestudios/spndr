@@ -402,6 +402,11 @@ func (s *Service) patchSettings(r *http.Request) (any, error) {
 	}
 	before := s.deps.Config().Switchyard
 	changes := map[string]any{}
+	if request.Enabled != nil && *request.Enabled && !before.Enabled {
+		if err := s.resetSchedules(); err != nil {
+			return nil, err
+		}
+	}
 	err := s.deps.SaveConfig(func(config *core.Config) {
 		target := &config.Switchyard
 		if request.Enabled != nil {
@@ -430,9 +435,6 @@ func (s *Service) patchSettings(r *http.Request) (any, error) {
 		}
 	}
 	if !before.Enabled && s.enabled() {
-		if err := s.resetSchedules(); err != nil {
-			return nil, err
-		}
 		s.poke()
 	}
 	if request.RetentionDays != nil {
