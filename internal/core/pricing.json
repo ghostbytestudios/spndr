@@ -1,0 +1,520 @@
+{
+  "version": 2,
+  "updated": "2026-12-31",
+  "models": [
+    {
+      "provider": "openai",
+      "id": "gpt-4o",
+      "inputPerMillion": 2.5,
+      "outputPerMillion": 10,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4o-mini",
+      "inputPerMillion": 0.15,
+      "outputPerMillion": 0.6,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4.1",
+      "inputPerMillion": 2,
+      "outputPerMillion": 8,
+      "maxOutputTokens": 32768
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4.1-mini",
+      "inputPerMillion": 0.4,
+      "outputPerMillion": 1.6,
+      "maxOutputTokens": 32768
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4.1-nano",
+      "inputPerMillion": 0.1,
+      "outputPerMillion": 0.4,
+      "maxOutputTokens": 32768
+    },
+    {
+      "provider": "openai",
+      "id": "o1",
+      "inputPerMillion": 15,
+      "outputPerMillion": 60,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "o1-mini",
+      "inputPerMillion": 1.1,
+      "outputPerMillion": 4.4,
+      "maxOutputTokens": 65536
+    },
+    {
+      "provider": "openai",
+      "id": "o3",
+      "inputPerMillion": 2,
+      "outputPerMillion": 8,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "o3-mini",
+      "inputPerMillion": 1.1,
+      "outputPerMillion": 4.4,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "o4-mini",
+      "inputPerMillion": 1.1,
+      "outputPerMillion": 4.4,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "o1-pro",
+      "inputPerMillion": 150,
+      "outputPerMillion": 600,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "o1-pro-2025-03-19",
+      "inputPerMillion": 150,
+      "outputPerMillion": 600,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "o3-pro",
+      "inputPerMillion": 20,
+      "outputPerMillion": 80,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "o3-pro-2025-06-10",
+      "inputPerMillion": 20,
+      "outputPerMillion": 80,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4.5-preview",
+      "inputPerMillion": 75,
+      "outputPerMillion": 150,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "openai",
+      "id": "gpt-4.5-preview-2025-02-27",
+      "inputPerMillion": 75,
+      "outputPerMillion": 150,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-3-5-sonnet-latest",
+      "inputPerMillion": 3,
+      "outputPerMillion": 15,
+      "maxOutputTokens": 8192
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-3-5-haiku-latest",
+      "inputPerMillion": 0.8,
+      "outputPerMillion": 4,
+      "maxOutputTokens": 8192
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-3-opus-latest",
+      "inputPerMillion": 15,
+      "outputPerMillion": 75,
+      "maxOutputTokens": 4096
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-sonnet-4-5",
+      "inputPerMillion": 3,
+      "outputPerMillion": 15,
+      "maxOutputTokens": 64000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-haiku-4-5",
+      "inputPerMillion": 1,
+      "outputPerMillion": 5,
+      "maxOutputTokens": 64000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-4-1",
+      "inputPerMillion": 15,
+      "outputPerMillion": 75,
+      "maxOutputTokens": 32000
+    },
+    {
+      "provider": "openrouter",
+      "id": "openai/gpt-4o-mini",
+      "inputPerMillion": 0.15,
+      "outputPerMillion": 0.6,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "openrouter",
+      "id": "openai/gpt-4o",
+      "inputPerMillion": 2.5,
+      "outputPerMillion": 10,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "openrouter",
+      "id": "anthropic/claude-3.5-sonnet",
+      "inputPerMillion": 3,
+      "outputPerMillion": 15,
+      "maxOutputTokens": 8192
+    },
+    {
+      "provider": "openrouter",
+      "id": "openai/o1-pro",
+      "inputPerMillion": 150,
+      "outputPerMillion": 600,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openrouter",
+      "id": "openai/o1-pro-2025-03-19",
+      "inputPerMillion": 150,
+      "outputPerMillion": 600,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openrouter",
+      "id": "openai/o3-pro",
+      "inputPerMillion": 20,
+      "outputPerMillion": 80,
+      "maxOutputTokens": 100000
+    },
+    {
+      "provider": "openrouter",
+      "id": "openai/gpt-4.5-preview",
+      "inputPerMillion": 75,
+      "outputPerMillion": 150,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "ollama",
+      "id": "llama3.1",
+      "inputPerMillion": 0,
+      "outputPerMillion": 0,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-fable-5-2",
+      "inputPerMillion": 8,
+      "outputPerMillion": 40,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "openrouter",
+      "id": "anthropic/claude-fable-5-2",
+      "inputPerMillion": 8,
+      "outputPerMillion": 40,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-5-6",
+      "inputPerMillion": 4,
+      "outputPerMillion": 20,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "openrouter",
+      "id": "anthropic/claude-opus-5-6",
+      "inputPerMillion": 4,
+      "outputPerMillion": 20,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-opus-5-5",
+      "inputPerMillion": 4,
+      "outputPerMillion": 20,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "openrouter",
+      "id": "anthropic/claude-opus-5-5",
+      "inputPerMillion": 4,
+      "outputPerMillion": 20,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-sonnet-5-6",
+      "inputPerMillion": 2,
+      "outputPerMillion": 10,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "openrouter",
+      "id": "anthropic/claude-sonnet-5-6",
+      "inputPerMillion": 2,
+      "outputPerMillion": 10,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-sonnet-5-5",
+      "inputPerMillion": 2,
+      "outputPerMillion": 10,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "openrouter",
+      "id": "anthropic/claude-sonnet-5-5",
+      "inputPerMillion": 2,
+      "outputPerMillion": 10,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "anthropic",
+      "id": "claude-haiku-5-5",
+      "inputPerMillion": 0.5,
+      "outputPerMillion": 2.5,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "openrouter",
+      "id": "anthropic/claude-haiku-5-5",
+      "inputPerMillion": 0.5,
+      "outputPerMillion": 2.5,
+      "maxOutputTokens": 128000
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-4-argon",
+      "inputPerMillion": 4,
+      "outputPerMillion": 20
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.8-flash",
+      "inputPerMillion": 1.5,
+      "outputPerMillion": 7.5
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.6-flash",
+      "inputPerMillion": 1.5,
+      "outputPerMillion": 7.5
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.5-flash-lite",
+      "inputPerMillion": 0.3,
+      "outputPerMillion": 2.5
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.1-flash-lite",
+      "inputPerMillion": 0.5,
+      "outputPerMillion": 1.5
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini-3.1-pro-preview",
+      "inputPerMillion": 4,
+      "outputPerMillion": 18
+    },
+    {
+      "provider": "groq",
+      "id": "openai/gpt-oss-120b",
+      "inputPerMillion": 0.33,
+      "outputPerMillion": 0.71,
+      "maxOutputTokens": 65536
+    },
+    {
+      "provider": "groq",
+      "id": "openai/gpt-oss-20b",
+      "inputPerMillion": 0.17,
+      "outputPerMillion": 0.36,
+      "maxOutputTokens": 65536
+    },
+    {
+      "provider": "groq",
+      "id": "qwen/qwen3.8-27b",
+      "inputPerMillion": 0.8,
+      "outputPerMillion": 4,
+      "maxOutputTokens": 16384
+    },
+    {
+      "provider": "mistral",
+      "id": "mistral-small-4-0-26-03",
+      "inputPerMillion": 0.15,
+      "outputPerMillion": 0.6
+    },
+    {
+      "provider": "mistral",
+      "id": "mistral-large-4-0",
+      "inputPerMillion": 0.7,
+      "outputPerMillion": 2.1
+    },
+    {
+      "provider": "mistral",
+      "id": "ministral-3-14b-25-12",
+      "inputPerMillion": 0.2,
+      "outputPerMillion": 0.2
+    },
+    {
+      "provider": "mistral",
+      "id": "ministral-3-8b-25-12",
+      "inputPerMillion": 0.15,
+      "outputPerMillion": 0.15
+    },
+    {
+      "provider": "mistral",
+      "id": "ministral-3-3b-25-12",
+      "inputPerMillion": 0.1,
+      "outputPerMillion": 0.1
+    },
+    {
+      "provider": "mistral",
+      "id": "mistral-5-nano",
+      "inputPerMillion": 0.105,
+      "outputPerMillion": 0.3
+    },
+    {
+      "provider": "mistral",
+      "id": "mistral-5-flash",
+      "inputPerMillion": 0.21,
+      "outputPerMillion": 0.6
+    },
+    {
+      "provider": "mistral",
+      "id": "magistral-small",
+      "inputPerMillion": 0.5,
+      "outputPerMillion": 1.5
+    },
+    {
+      "provider": "mistral",
+      "id": "magistral-medium",
+      "inputPerMillion": 2,
+      "outputPerMillion": 5
+    },
+    {
+      "provider": "mistral",
+      "id": "mistral-embed-23-12",
+      "inputPerMillion": 0.1,
+      "outputPerMillion": 0
+    },
+    {
+      "provider": "mistral",
+      "id": "codestral-embed-25-05",
+      "inputPerMillion": 0.15,
+      "outputPerMillion": 0
+    },
+    {
+      "provider": "deepseek",
+      "id": "deepseek-flash",
+      "inputPerMillion": 0.3,
+      "outputPerMillion": 1.2,
+      "maxOutputTokens": 384000
+    },
+    {
+      "provider": "deepseek",
+      "id": "deepseek-v4-flash",
+      "inputPerMillion": 0.3,
+      "outputPerMillion": 1.2,
+      "maxOutputTokens": 384000
+    },
+    {
+      "provider": "deepseek",
+      "id": "deepseek-v4-pro",
+      "inputPerMillion": 1.32,
+      "outputPerMillion": 3.96,
+      "maxOutputTokens": 384000
+    },
+    {
+      "provider": "xai",
+      "id": "grok-4.7",
+      "inputPerMillion": 4,
+      "outputPerMillion": 12
+    },
+    {
+      "provider": "xai",
+      "id": "grok-4.6",
+      "inputPerMillion": 4,
+      "outputPerMillion": 12
+    },
+    {
+      "provider": "xai",
+      "id": "grok-4.5",
+      "inputPerMillion": 4,
+      "outputPerMillion": 12
+    },
+    {
+      "provider": "xai",
+      "id": "grok-4.3",
+      "inputPerMillion": 2.5,
+      "outputPerMillion": 5
+    }
+  ],
+  "defaults": {
+    "openai": {
+      "inputPerMillion": 150,
+      "outputPerMillion": 600,
+      "maxOutputTokens": 200000
+    },
+    "anthropic": {
+      "inputPerMillion": 15,
+      "outputPerMillion": 75,
+      "maxOutputTokens": 128000
+    },
+    "openrouter": {
+      "inputPerMillion": 150,
+      "outputPerMillion": 600,
+      "maxOutputTokens": 200000
+    },
+    "ollama": {
+      "inputPerMillion": 0,
+      "outputPerMillion": 0,
+      "maxOutputTokens": 128000
+    },
+    "gemini": {
+      "inputPerMillion": 4,
+      "outputPerMillion": 21,
+      "maxOutputTokens": 65536
+    },
+    "groq": {
+      "inputPerMillion": 1,
+      "outputPerMillion": 4,
+      "maxOutputTokens": 131072
+    },
+    "mistral": {
+      "inputPerMillion": 2,
+      "outputPerMillion": 6,
+      "maxOutputTokens": 128000
+    },
+    "together": {
+      "inputPerMillion": 3,
+      "outputPerMillion": 15,
+      "maxOutputTokens": 128000
+    },
+    "deepseek": {
+      "inputPerMillion": 1.32,
+      "outputPerMillion": 3.96,
+      "maxOutputTokens": 384000
+    },
+    "xai": {
+      "inputPerMillion": 4,
+      "outputPerMillion": 12,
+      "maxOutputTokens": 128000
+    }
+  }
+}

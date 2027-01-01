@@ -1,5 +1,11 @@
 node_modules/
 dist/
+bin/
+target/
+dist-demo/
+playwright-report/
+test-results/
+screens/
 *.tsbuildinfo
 coverage/
 .spndr/
