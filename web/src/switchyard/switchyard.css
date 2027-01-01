@@ -128,6 +128,10 @@
 }
 
 .canvas .react-flow__controls {
+  display: flex;
+  flex-flow: row nowrap;
+  gap: 0;
+  width: auto;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;

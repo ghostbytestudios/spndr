@@ -19,6 +19,12 @@ export function TimelineLane({
   const ticks = Array.from({ length: Math.floor(span / 1000) + 1 }, (_, i) => i * 1000).filter(
     (t) => t <= span,
   );
+  const top = (node: WorkflowNode) =>
+    ((positions[node.id]?.y ?? node.position.y) + NODE_HEIGHT / 2) * zoom + vy - 6;
+  const busy = nodes.filter((node) => {
+    const status = view.nodes[node.id]?.status;
+    return status !== undefined && status !== 'skipped';
+  });
   const running = view.status === 'running' || view.status === 'queued';
 
   return (
@@ -42,8 +48,11 @@ export function TimelineLane({
       )}
       {nodes.map((node) => {
         const v = view.nodes[node.id];
-        const y = ((positions[node.id]?.y ?? node.position.y) + NODE_HEIGHT / 2) * zoom + vy - 6;
+        const y = top(node);
         if (!v || y < 24) return null;
+        if (v.status === 'skipped' && busy.some((other) => Math.abs(top(other) - y) < 26)) {
+          return null;
+        }
         const last = v.attempts.at(-1);
         const failed = v.attempts.filter((a) => a.failed).length;
         const label =

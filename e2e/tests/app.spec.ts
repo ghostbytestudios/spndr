@@ -32,14 +32,14 @@ test.beforeAll(async ({ browser }) => {
   const notes = await spndr.addApp('notes-bot');
   const scraper = await spndr.addApp('research-agent');
   await spndr.cli('caps', 'set', 'cursor', '--daily', '5', '--monthly', '60');
-  await spndr.cli('caps', 'set', 'notes-bot', '--daily', '0.02');
+  await spndr.cli('caps', 'set', 'notes-bot', '--daily', '0.05');
   await spndr.cli('caps', 'set', 'research-agent', '--daily', '2', '--monthly', '20');
   for (let index = 0; index < 9; index += 1) {
     await spndr.chat(cursor, index % 3 ? 'gpt-4o' : 'gpt-4o-mini', 'Explain this function. '.repeat(40 * (index + 1)));
     await spndr.chat(scraper, 'gpt-4o', 'Summarize this page. '.repeat(30 * (index + 2)));
   }
   await spndr.chat(notes, 'gpt-4o', 'Tidy these notes.', 400);
-  await spndr.chat(notes, 'o1-pro', 'Tidy these notes.', 4000);
+  await spndr.chat(notes, 'o1-pro', 'Tidy these notes. '.repeat(120), 4000);
   await spndr.cli('approvals', 'set', 'research-agent', '--above', '0.01', '--timeout', '600');
   const context = await browser.newContext({ baseURL: spndr.origin, deviceScaleFactor: 1 });
   page = await context.newPage();
@@ -143,7 +143,7 @@ step('runs a workflow through the spend caps', async () => {
 });
 
 step('opens every Switchyard screen', async () => {
-  await spndr.api('POST', '/switchyard/variables', { name: 'SUPPORT_NAME', value: 'The support team' });
+  await spndr.api('POST', '/switchyard/variables', { name: 'support_name', value: 'The support team' });
   await spndr.api('POST', '/switchyard/api-keys', { name: 'Website' });
   await spndr.api('POST', '/switchyard/connections', { name: 'Help desk', kind: 'bearer', host: 'api.example.com', secret: 'not-a-real-secret' });
   await nav().getByRole('link', { name: /Workflows/ }).click();
@@ -156,7 +156,7 @@ step('opens every Switchyard screen', async () => {
     [/Activity/, '19-switchyard-activity'],
   ] as const) {
     await nav().getByRole('link', { name: link }).click();
-    await page.waitForLoadState('networkidle', { timeout: 2000 }).catch(() => undefined);
+    await page.waitForLoadState('networkidle', { timeout: 1500 }).catch(() => undefined);
     await picture(file);
   }
 });

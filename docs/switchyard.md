@@ -29,7 +29,7 @@ An example uses a simulated model. It makes no model calls and costs nothing.
 | Output | Makes the result. |
 | Note | Text on the canvas. It does nothing. |
 
-A field can use values from the run: `{{ $input.text }}`, `{{ $state.name }}`, `{{ $vars.NAME }}`, and
+A field can use values from the run: `{{ $input.text }}`, `{{ $state.name }}`, `{{ $vars.name }}`, and
 `{{ nodes.writer.output.text }}`.
 
 ## Money

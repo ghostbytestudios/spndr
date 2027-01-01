@@ -250,10 +250,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     () => (app || !switchyard.data?.enabled ? [] : switchyard.data.waiting),
     [app, switchyard.data],
   );
-  const recentRuns = useMemo(
-    () => (switchyard.data?.enabled ? switchyard.data.recent : []),
-    [switchyard.data],
-  );
+  const recentRuns = useMemo(() => switchyard.data?.recent ?? [], [switchyard.data]);
 
   const value = useMemo<DashboardValue>(
     () => ({

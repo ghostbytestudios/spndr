@@ -28,9 +28,12 @@ function provider(): Server {
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') as {
         stream?: boolean;
         messages?: unknown;
+        max_completion_tokens?: number;
+        max_tokens?: number;
       };
-      const input = Math.ceil(JSON.stringify(body.messages ?? '').length / 4) + 400;
-      const usage = { prompt_tokens: input, completion_tokens: 220 };
+      const input = Math.ceil(JSON.stringify(body.messages ?? '').length / 4);
+      const limit = body.max_completion_tokens ?? body.max_tokens ?? 220;
+      const usage = { prompt_tokens: input, completion_tokens: Math.min(220, limit) };
       if (body.stream) {
         res.writeHead(200, { 'content-type': 'text/event-stream' });
         for (const part of reply.split(/(?<= )/)) {
