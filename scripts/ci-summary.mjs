@@ -1,17 +1,20 @@
 import fs from 'node:fs';
 
-const checks = [
-  ['Lint, format, and typecheck', process.env.RESULT_LINT],
-  ['Build and unit tests', process.env.RESULT_BUILD],
-  ['Daemon smoke test', process.env.RESULT_SMOKE],
-  ['Spend-cap enforcement', process.env.RESULT_CAPS],
-  ['Usage logging', process.env.RESULT_USAGE],
-];
+const names = {
+  lint: 'Lint, format, and typecheck',
+  web: 'Web tests and build',
+  app: 'App tests on Linux, macOS, and Windows',
+  engine: 'Engine tests on Linux, macOS, and Windows',
+  'spend-cap': 'Spend-cap enforcement and usage log',
+  'end-to-end': 'End to end on Linux and macOS',
+  browser: 'Browser tests and pictures',
+};
+const results = JSON.parse(process.env.RESULTS || '{}');
 
 const lines = ['## Spndr CI', '', '| Check | Result |', '| --- | --- |'];
 let failed = false;
-for (const [name, result] of checks) {
-  const status = result ?? 'missing';
+for (const [id, name] of Object.entries(names)) {
+  const status = results[id]?.result ?? 'missing';
   const pass = status === 'success';
   if (!pass) failed = true;
   lines.push(`| ${name} | ${pass ? 'pass' : 'fail'} (${status}) |`);
