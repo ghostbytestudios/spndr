@@ -22,7 +22,7 @@ switch at the top of the sidebar to go to Switchyard.
 
 | Switchyard                                                                                                                                                       | Queue                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img alt="A workflow on the Switchyard canvas with the node settings" src="docs/screenshots/switchyard.png" width="420"><br>Draw a workflow and run it. | <img alt="The approval queue with a held request and a workflow step" src="docs/screenshots/queue.png" width="420"><br>Requests and workflow steps that wait for you. |
+| <img alt="A Switchyard workflow that waits for an approval" src="docs/screenshots/switchyard.png" width="420"><br>Draw a workflow and run it. | <img alt="The approval queue with a workflow step that waits" src="docs/screenshots/queue.png" width="420"><br>Requests and workflow steps that wait for you. |
 
 The browser tests in `e2e/` make these pictures with the real app and a mock provider.
 
